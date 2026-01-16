@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hopi Pay - Premium User</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --primary: #7c3aed; --bg: #fdfcff; }
+        body { font-family: 'Hind Siliguri', sans-serif; background: var(--bg); color: #1e1b4b; overflow-x: hidden; }
+        .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.5); }
+        .premium-card { background: white; border-radius: 28px; border: 1px solid #f3f0ff; box-shadow: 0 10px 25px rgba(124, 58, 237, 0.05); transition: 0.3s; }
+        .purple-gradient { background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); }
+        
+        /* মারকিউ নোটিশ */
+        .marquee-container { background: #7c3aed; color: white; padding: 14px 0; overflow: hidden; height: 55px; display: flex; align-items: center; }
+        .marquee-content { display: flex; gap: 4rem; animation: scroll 25s linear infinite; font-size: 19px; font-weight: 700; white-space: nowrap; }
+        @keyframes scroll { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+
+        /* গোল পেমেন্ট লোগো স্টাইল */
+        .payout-btn { border: 2px solid #f3f0ff; transition: 0.3s; cursor: pointer; border-radius: 25px; padding: 12px; text-align: center; background: white; }
+        .payout-logo-circle { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #f3f0ff; }
+        .payout-btn.active-bkash { border-color: #D12053; background: #fff5f7; }
+        .payout-btn.active-nagad { border-color: #F7941D; background: #fffaf5; }
+
+        .currency-img-round { width: 55px; height: 55px; border-radius: 50%; object-fit: cover; border: 2.5px solid #f3f0ff; }
+        .nav-item.active { color: var(--primary); transform: translateY(-5px); font-weight: 700; }
+        .nav-item.active i { background: #f5f3ff; padding: 10px; border-radius: 15px; }
+        .hidden { display: none; }
+        
+        /* নতুন লোগো স্টাইল */
+        #app-logo-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+    </style>
+</head>
+<body>
+
+    <!-- Auth Section -->
+    <div id="auth-section" class="hidden fixed inset-0 z-[200] bg-white flex flex-col justify-center p-8">
+        <button onclick="closeAuth()" class="absolute top-6 right-6 w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center text-gray-400 text-2xl shadow-sm transition active:scale-90"><i class="fas fa-times"></i></button>
+        <div class="max-w-sm mx-auto w-full text-center">
+            <div id="login-container">
+                <div class="w-20 h-20 purple-gradient rounded-[30px] mx-auto flex items-center justify-center text-white text-3xl shadow-xl mb-6"><i class="fas fa-fingerprint"></i></div>
+                <h1 class="text-3xl font-bold text-gray-900">স্বাগতম!</h1>
+                <p class="text-gray-500 mt-2 mb-8 font-medium">লগইন করুন</p>
+                <div class="space-y-4">
+                    <input type="email" id="l-email" placeholder="জিমেইল" class="w-full p-4 bg-gray-50 rounded-2xl outline-none focus:ring-2 ring-purple-100">
+                    <input type="password" id="l-pass" placeholder="পাসওয়ার্ড" class="w-full p-4 bg-gray-50 rounded-2xl outline-none focus:ring-2 ring-purple-100">
+                    <button id="btnLogin" class="w-full purple-gradient text-white p-4 rounded-2xl font-bold shadow-lg mt-4 active:scale-95 transition">প্রবেশ করুন</button>
+                </div>
+                <p class="text-center mt-10 text-sm text-gray-400">অ্যাকাউন্ট নেই? <a href="#" onclick="toggleView('signup')" class="text-purple-600 font-bold ml-1">নতুন খুলুন</a></p>
+            </div>
+            <div id="signup-container" class="hidden">
+                <h1 class="text-3xl font-bold mb-8 text-gray-800">নতুন প্রোফাইল</h1>
+                <div class="space-y-4">
+                    <input type="text" id="s-name" placeholder="নাম" class="w-full p-4 bg-gray-50 rounded-2xl outline-none">
+                    <input type="email" id="s-email" placeholder="জিমেইল" class="w-full p-4 bg-gray-50 rounded-2xl outline-none">
+                    <input type="password" id="s-pass" placeholder="পাসওয়ার্ড" class="w-full p-4 bg-gray-50 rounded-2xl outline-none">
+                    <button id="btnSignup" class="w-full bg-black text-white p-4 rounded-2xl font-bold mt-4 shadow-xl">তৈরি করুন</button>
+                </div>
+                <button onclick="toggleView('login')" class="mt-8 text-gray-400 text-sm font-medium">লগইন-এ ফিরে যান</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="px-6 py-6 flex justify-between items-center sticky top-0 z-[100] glass">
+        <div class="flex items-center gap-3">
+            <!-- ডাইনামিক লোগো কন্টেইনার -->
+            <div id="logo-box" class="w-12 h-12 purple-gradient rounded-2xl flex items-center justify-center text-white shadow-lg overflow-hidden">
+                <img id="app-logo-img" src="" class="hidden">
+                <i id="app-logo-icon" class="fas fa-bolt text-xl"></i>
+            </div>
+            <div>
+                <h2 id="greeting" class="text-xs font-bold text-gray-400 uppercase tracking-widest">শুভ দিন!</h2>
+                <h1 id="bd-time" class="text-lg font-black text-gray-800 tracking-tighter">সময়...</h1>
+            </div>
+        </div>
+        <div id="status-badge" class="px-3 py-1.5 rounded-full flex items-center gap-2 border">
+            <span id="status-dot" class="w-2 h-2 rounded-full animate-pulse"></span>
+            <span id="status-text" class="text-[10px] font-black uppercase tracking-widest">Checking...</span>
+        </div>
+    </header>
+
+    <div class="marquee-container">
+        <div class="marquee-content" id="notice-bar">Hopi Pay-তে স্বাগতম। এক্সচেঞ্জ করুন নিরাপদ উপায়ে।</div>
+    </div>
+
+    <main class="px-6 py-8 pb-32">
+        <!-- View: Home -->
+        <div id="view-home" class="app-view">
+            <h3 class="text-2xl font-black text-gray-800 mb-6 tracking-tight">লাইভ রেট <i class="fas fa-chart-line text-purple-600 ml-2"></i></h3>
+            <div id="currency-list" class="grid grid-cols-2 gap-5"></div>
+            
+            <div class="mt-12 p-8 glass rounded-[40px] border-2 border-dashed border-purple-100 text-center">
+                <div class="w-16 h-16 bg-white rounded-full mx-auto flex items-center justify-center shadow-lg mb-4"><i class="fas fa-shield-heart text-purple-500 text-2xl"></i></div>
+                <h4 class="font-bold text-gray-800">নিরাপদ ট্রানজেকশন</h4>
+                <p class="text-xs text-gray-400 mt-2 px-4 leading-relaxed font-medium">আপনার সেল অর্ডার সাবমিট করার সাথে সাথে পেমেন্ট প্রসেসিং শুরু হয়।</p>
+                <button onclick="checkAuthAndShow('view-order')" class="mt-6 purple-gradient text-white px-10 py-4 rounded-2xl font-bold shadow-lg transition active:scale-95">ডলার সেল শুরু করুন</button>
+            </div>
+        </div>
+
+        <!-- View: Order -->
+        <div id="view-order" class="app-view hidden">
+            <h3 class="text-2xl font-black mb-6">সেল রিকোয়েস্ট</h3>
+            <div class="premium-card p-8 space-y-6 shadow-2xl">
+                <div>
+                    <label class="text-[11px] font-black text-purple-400 uppercase tracking-widest ml-1">সিলেক্ট ডলার মেথড</label>
+                    <select id="order-method" class="w-full p-4 bg-gray-50 border-2 border-transparent focus:border-purple-200 rounded-2xl outline-none font-bold text-gray-700" onchange="showAddr()"></select>
+                </div>
+
+                <div id="addr-box" class="hidden bg-purple-600 p-6 rounded-[25px] text-white shadow-xl relative overflow-hidden">
+                    <p class="text-[10px] font-bold opacity-80 mb-2 uppercase tracking-widest tracking-widest">আমাদের পেমেন্ট অ্যাড্রেস:</p>
+                    <div class="flex items-center justify-between">
+                        <span id="target-addr" class="text-sm font-black break-all select-all"></span>
+                        <button onclick="copyAddr()" class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center"><i class="far fa-copy text-sm"></i></button>
+                    </div>
+                </div>
+
+                <!-- পেমেন্ট মেথড সিলেকশন (বিকাশ/নগদ) -->
+                <div class="space-y-3">
+                    <label class="text-[11px] font-black text-purple-400 uppercase tracking-widest ml-1">টাকা নিবেন কিসে?</label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div id="pay-bkash" onclick="selectPayout('Bikash')" class="payout-btn flex flex-col items-center gap-1">
+                            <img id="img-bkash" src="" class="payout-logo-circle" onerror="this.src='https://via.placeholder.com/50?text=Bkash'">
+                            <span class="text-[11px] font-bold">বিকাশ</span>
+                        </div>
+                        <div id="pay-nagad" onclick="selectPayout('Nagad')" class="payout-btn flex flex-col items-center gap-1">
+                            <img id="img-nagad" src="" class="payout-logo-circle" onerror="this.src='https://via.placeholder.com/50?text=Nagad'">
+                            <span class="text-[11px] font-bold">নগদ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-[11px] font-bold text-gray-400 uppercase ml-1">পরিমাণ (USD)</label>
+                        <input type="number" id="order-amount" placeholder="0.00" class="w-full p-4 bg-gray-50 rounded-2xl outline-none focus:ring-2 ring-purple-100 font-bold">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-gray-400 uppercase ml-1">বিকাশ/নগদ নম্বর</label>
+                        <input type="text" id="order-phone" placeholder="নম্বর দিন" class="w-full p-4 bg-gray-50 rounded-2xl outline-none focus:ring-2 ring-purple-100 font-bold">
+                    </div>
+                </div>
+
+                <input type="text" id="order-txid" placeholder="Transaction ID (TxID) দিন" class="w-full p-4 bg-gray-50 rounded-2xl outline-none focus:ring-2 ring-purple-100 font-bold">
+                <button id="btnSubmitOrder" class="w-full purple-gradient text-white p-5 rounded-2xl font-black text-lg mt-4 shadow-xl active:scale-95 transition">কনফার্ম অর্ডার</button>
+            </div>
+        </div>
+
+        <!-- View: Profile -->
+        <div id="view-profile" class="app-view hidden">
+            <div class="premium-card p-6 text-center mb-10 shadow-lg">
+                <div class="w-16 h-16 p-1 bg-purple-50 rounded-full mx-auto mb-3">
+                    <div class="w-full h-full purple-gradient rounded-full flex items-center justify-center text-white text-2xl shadow-inner"><i class="fas fa-user"></i></div>
+                </div>
+                <h2 id="p-name" class="text-lg font-black text-gray-800 uppercase tracking-tight">User Name</h2>
+                <p id="p-email" class="text-gray-500 text-xs font-medium mt-1 mb-4">user@email.com</p>
+                <button onclick="signOutApp()" class="text-[10px] font-bold text-red-500 bg-red-50 px-5 py-1.5 rounded-xl border border-red-100 transition">লগ আউট</button>
+            </div>
+            <h3 class="font-black text-gray-800 mb-6 text-xl tracking-tight">অর্ডার স্ট্যাটাস <span class="text-purple-600">.</span></h3>
+            <div id="my-orders" class="space-y-4"></div>
+        </div>
+    </main>
+
+    <!-- Nav -->
+    <nav class="fixed bottom-6 left-6 right-6 h-20 glass rounded-[30px] border border-white/50 shadow-2xl flex justify-around items-center px-4 z-[150]">
+        <button onclick="showPage('view-home')" class="nav-item flex flex-col items-center gap-1 active" id="nav-home">
+            <i class="fas fa-home-lg-alt text-xl"></i><span class="text-[10px] font-bold uppercase">Home</span>
+        </button>
+        <button onclick="checkAuthAndShow('view-order')" class="nav-item flex flex-col items-center gap-1 text-gray-300" id="nav-order">
+            <i class="fas fa-exchange-alt text-xl"></i><span class="text-[10px] font-bold uppercase">Trade</span>
+        </button>
+        <button onclick="checkAuthAndShow('view-profile')" class="nav-item flex flex-col items-center gap-1 text-gray-300" id="nav-profile">
+            <i class="fas fa-history text-xl"></i><span class="text-[10px] font-bold uppercase">Status</span>
+        </button>
+    </nav>
+
+    <a id="wa-link" href="#" target="_blank" class="fixed bottom-28 right-8 bg-[#25D366] text-white w-14 h-14 rounded-full flex items-center justify-center shadow-2xl text-2xl z-[100] transition active:scale-90"><i class="fab fa-whatsapp"></i></a>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot, collection, addDoc, serverTimestamp, setDoc, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAojvggnV8mFLvizZrK_F-ehvo8ILyXd7Q",
+            authDomain: "hopipay-695d9.firebaseapp.com",
+            projectId: "hopipay-695d9",
+            storageBucket: "hopipay-695d9.firebasestorage.app",
+            messagingSenderId: "717744171074",
+            appId: "1:717744171074:web:28647f3e43cd23484ce5db"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let selectedPayoutMethod = ""; 
+
+        // পেমেন্ট মেথড সিলেকশন লজিক
+        window.selectPayout = (method) => {
+            selectedPayoutMethod = method;
+            document.getElementById('pay-bkash').classList.remove('active-bkash');
+            document.getElementById('pay-nagad').classList.remove('active-nagad');
+            if(method === 'Bikash') document.getElementById('pay-bkash').classList.add('active-bkash');
+            else document.getElementById('pay-nagad').classList.add('active-nagad');
+        };
+
+        // অ্যাডমিন থেকে বিকাশ/নগদ লোগো লোড করা
+        onSnapshot(doc(db, "settings", "payout_logos"), (d) => {
+            if(d.exists()){
+                const data = d.data();
+                if(data.bkash) document.getElementById('img-bkash').src = data.bkash;
+                if(data.nagad) document.getElementById('img-nagad').src = data.nagad;
+            }
+        });
+
+        // অ্যাডমিন থেকে প্রধান অ্যাপ লোগো লোড করা (আপনার চাওয়া অনুযায়ী)
+        onSnapshot(doc(db, "settings", "app_logo"), (d) => {
+            if(d.exists()){
+                const data = d.data();
+                const logoImg = document.getElementById('app-logo-img');
+                const logoIcon = document.getElementById('app-logo-icon');
+                if(data.url && data.url !== "") {
+                    logoImg.src = data.url;
+                    logoImg.classList.remove('hidden');
+                    logoIcon.classList.add('hidden');
+                } else {
+                    logoImg.classList.add('hidden');
+                    logoIcon.classList.remove('hidden');
+                }
+            }
+        });
+
+        // গ্রিটিং
+        function updateGreeting() {
+            const hr = new Date().getHours();
+            const el = document.getElementById('greeting');
+            if (hr >= 5 && hr < 12) el.innerText = "শুভ সকাল!";
+            else if (hr >= 12 && hr < 16) el.innerText = "শুভ দুপুর!";
+            else if (hr >= 16 && hr < 20) el.innerText = "শুভ সন্ধ্যা!";
+            else el.innerText = "শুভ রাত্রি!";
+        }
+        updateGreeting();
+
+        // কারেন্সি ডাটা লোড
+        let addrMap = {};
+        onSnapshot(collection(db, "currencies"), (snap) => {
+            const list = document.getElementById('currency-list');
+            const select = document.getElementById('order-method');
+            list.innerHTML = ""; select.innerHTML = "<option disabled selected>সিলেক্ট করুন</option>";
+            snap.forEach(d => {
+                const data = d.data();
+                addrMap[data.name] = data.address;
+                const img = data.image ? `<img src="${data.image}" class="currency-img-round mx-auto mb-4">` : `<div class="w-14 h-14 purple-gradient rounded-full flex items-center justify-center mx-auto mb-4 text-white text-xl font-black">${data.name[0]}</div>`;
+                list.innerHTML += `<div class="premium-card p-6 text-center border-b-4 border-purple-500 transition active:scale-95 cursor-pointer">${img}<p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">${data.name}</p><p class="text-2xl font-black text-gray-800 tracking-tighter">${data.rate}৳</p></div>`;
+                select.innerHTML += `<option value="${data.name}">${data.name}</option>`;
+            });
+        });
+
+        window.showPage = (p) => {
+            document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(p).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active', 'text-gray-300'));
+            const nav = p.replace('view-', 'nav-');
+            if(document.getElementById(nav)) document.getElementById(nav).classList.add('active');
+            window.scrollTo(0,0);
+        };
+        window.closeAuth = () => document.getElementById('auth-section').classList.add('hidden');
+        window.checkAuthAndShow = (view) => auth.currentUser ? showPage(view) : document.getElementById('auth-section').classList.remove('hidden');
+        window.toggleView = (m) => { document.getElementById('login-container').classList.toggle('hidden', m === 'signup'); document.getElementById('signup-container').classList.toggle('hidden', m === 'login'); };
+
+        onAuthStateChanged(auth, u => {
+            if(u){
+                document.getElementById('auth-section').classList.add('hidden');
+                document.getElementById('p-name').innerText = u.displayName || 'User';
+                document.getElementById('p-email').innerText = u.email;
+                const q = query(collection(db, "orders"), where("email", "==", u.email));
+                onSnapshot(q, (snap) => {
+                    const list = document.getElementById('my-orders');
+                    list.innerHTML = "";
+                    let orders = [];
+                    snap.forEach(doc => orders.push(doc.data()));
+                    orders.sort((a,b) => (b.time?.seconds || 0) - (a.time?.seconds || 0));
+                    if(orders.length === 0) list.innerHTML = `<p class="text-center py-10 text-gray-400 text-sm">কোনো অর্ডার নেই</p>`;
+                    orders.forEach(o => {
+                        let style = o.status === "Success" ? "bg-emerald-50 text-emerald-500 border-emerald-100" : o.status === "Cancelled" ? "bg-red-50 text-red-500 border-red-100" : "bg-orange-50 text-orange-500 border-orange-100";
+                        list.innerHTML += `<div class="premium-card p-4 border flex justify-between items-center shadow-sm"><div><h4 class="font-black text-gray-800 text-sm">${o.method} ($${o.amount})</h4><p class="text-[11px] font-bold text-purple-600 mt-1">${o.payoutMethod || 'Pay'}: ${o.phone}</p></div><span class="text-[9px] font-black px-3 py-1.5 rounded-xl border-2 uppercase ${style}">${o.status || 'Pending'}</span></div>`;
+                    });
+                });
+            }
+        });
+
+        document.getElementById('btnSubmitOrder').onclick = async () => {
+            const amount = document.getElementById('order-amount').value, phone = document.getElementById('order-phone').value, txid = document.getElementById('order-txid').value, method = document.getElementById('order-method').value;
+            if(!amount || !phone || !txid || method == "সিলেক্ট করুন" || !selectedPayoutMethod) return alert("সব তথ্য এবং পেমেন্ট মেথড সিলেক্ট করুন!");
+            try { 
+                await addDoc(collection(db, "orders"), { user: auth.currentUser.displayName, email: auth.currentUser.email, amount, phone, txid, method, payoutMethod: selectedPayoutMethod, status: "Pending", time: serverTimestamp() }); 
+                alert("অর্ডার সফল!"); showPage('view-profile'); 
+            } catch(e) { alert(e.message); }
+        };
+
+        window.copyAddr = () => navigator.clipboard.writeText(document.getElementById('target-addr').innerText).then(() => alert("অ্যাড্রেস কপি হয়েছে!"));
+        window.showAddr = () => { const val = document.getElementById('order-method').value; if(addrMap[val]) { document.getElementById('addr-box').classList.remove('hidden'); document.getElementById('target-addr').innerText = addrMap[val]; } };
+
+        onSnapshot(doc(db, "settings", "status"), (d) => {
+            const isOnline = d.data()?.online;
+            document.getElementById('status-dot').className = `w-2 h-2 rounded-full animate-pulse ${isOnline ? 'bg-emerald-500' : 'bg-red-500'}`;
+            document.getElementById('status-badge').className = `px-3 py-1.5 rounded-full flex items-center gap-2 border ${isOnline ? 'bg-emerald-50 border-emerald-100' : 'bg-red-50 border-red-100'}`;
+            document.getElementById('status-text').innerText = isOnline ? 'Admin Online' : 'Admin Offline';
+            document.getElementById('status-text').className = `text-[10px] font-black uppercase ${isOnline ? 'text-emerald-600' : 'text-red-600'}`;
+        });
+        onSnapshot(doc(db, "settings", "notice"), (d) => { if(d.exists()) document.getElementById('notice-bar').innerText = d.data().text; });
+        onSnapshot(doc(db, "settings", "whatsapp"), (d) => { if(d.exists()) document.getElementById('wa-link').href = `https://wa.me/${d.data().num}`; });
+
+        document.getElementById('btnSignup').onclick = async () => { try { const res = await createUserWithEmailAndPassword(auth, document.getElementById('s-email').value, document.getElementById('s-pass').value); await updateProfile(res.user, {displayName: document.getElementById('s-name').value}); location.reload(); } catch(err) { alert(err.message); } };
+        document.getElementById('btnLogin').onclick = () => signInWithEmailAndPassword(auth, document.getElementById('l-email').value, document.getElementById('l-pass').value).catch(e => alert("ভুল তথ্য!"));
+        window.signOutApp = () => signOut(auth).then(()=> location.reload());
+        setInterval(() => { document.getElementById('bd-time').innerText = new Date().toLocaleTimeString('bn-BD', {timeZone:'Asia/Dhaka'}); updateGreeting(); }, 1000);
+    </script>
+</body>
+</html>
